@@ -82,6 +82,19 @@ Santa's token with (don't switch to `pull_request_target` to get around it).
 Store the App ID as a repository **variable** (`SANTA_APP_ID`) and the
 private key as a **secret** (`SANTA_APP_PRIVATE_KEY`).
 
+For Claude itself, pick one:
+
+- **Your Claude plan:** run `claude setup-token`, store what it prints as
+  the secret `CLAUDE_CODE_OAUTH_TOKEN`. This is what the example uses.
+- **An API key:** store it as `ANTHROPIC_API_KEY` and swap the input in the
+  example. Check that your API credit covers Claude Code usage: some promo
+  credits cover direct API calls only, and the run then stops with "Credit
+  balance is too low" while a plain API call with the same key works.
+
+Commit the charter to `.github/santa-bear/PROMPT.md` on your default branch
+**before** the first run: the job reads it from there, so a PR that adds it
+can't supply it to its own run.
+
 Four things the example takes care of, worth knowing if you adapt it:
 
 - **The charter comes from the default branch**, passed into the prompt
@@ -89,11 +102,13 @@ Four things the example takes care of, worth knowing if you adapt it:
   (the PR's author picks that), so a PR can't bring its own instructions.
   A same-repository branch *can* still edit the workflow file itself, so
   changes under `.github/` need a human reviewer as well.
-- **Tools are listed, not open.** With `allowed_bots` set, the action
-  denies any tool call no rule allows, so `claude_args` lists exactly what
-  a review needs (reading, `git diff/log/show`, `gh pr view/diff/checks/review/edit`,
-  `gh issue view/create`). Add your test command if you want him to run
-  tests on human-authored PRs.
+- **Tools are listed, not open.** `--permission-mode default` in
+  `claude_args` makes the action deny any tool call no rule allows. (Without
+  it, the action starts in auto mode unless `allowed_bots` is set, so the
+  list would quietly stop being what governs him.) The list is exactly what
+  a review needs: reading, `git diff/log/show`,
+  `gh pr view/diff/checks/review/edit`, `gh issue view/create`. Add your
+  test command if you want him to run tests on human-authored PRs.
 - **Bot-authored PRs need `allowed_bots`.** The action ignores PRs opened by
   bots unless they're listed, and your builders probably are bots. List
   their Apps by name, never `'*'`. On those PRs the action also blocks test

@@ -3,11 +3,15 @@
 # Pull requests from forks are skipped: GitHub withholds secrets from them, so there is no
 # key to mint his token with. Don't switch to pull_request_target to get around that.
 #
-# Setup (see docs/github-app.md):
-#   repository variable  SANTA_APP_ID           the App's numeric ID
-#   repository secret    SANTA_APP_PRIVATE_KEY  the App's .pem contents
-#   repository secret    ANTHROPIC_API_KEY      for Claude (or swap the agent step)
-#   copy PROMPT.md from this repo to .github/santa-bear/PROMPT.md in yours
+# Setup (see docs/github-app.md and docs/running.md):
+#   repository variable  SANTA_APP_ID             the App's numeric ID
+#   repository secret    SANTA_APP_PRIVATE_KEY    the App's .pem contents
+#   and ONE of these for Claude:
+#   repository secret    CLAUDE_CODE_OAUTH_TOKEN  from `claude setup-token` (runs on your Claude plan)
+#   repository secret    ANTHROPIC_API_KEY        an API key (swap the input below; needs API credit
+#                                                 that covers Claude Code usage)
+#   commit PROMPT.md from this repo to .github/santa-bear/PROMPT.md on your DEFAULT branch
+#   first: the job reads it from there, so a PR that adds it can't supply it to its own run.
 #
 # The charter is read from the repository's DEFAULT branch, never from the pull
 # request or the branch it targets, so a PR can't bring its own instructions. A
@@ -63,17 +67,24 @@ jobs:
       - name: Santa Bear checks it twice
         uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # or, with an API key instead:
+          # anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ steps.santa.outputs.token }}
           # The action ignores PRs opened by bots unless they are listed here.
-          # Name your builders' Apps explicitly; never use '*'. On bot-authored PRs
-          # the action also denies test runners and package managers by default,
-          # so Santa can read and grep there but not run the tests.
+          # If your builders are bots, name their Apps explicitly; never use '*'.
+          # On bot-authored PRs the action also denies test runners and package
+          # managers by default, so Santa can read and grep there but not run the
+          # tests. Delete the line if no bots open PRs in your repository.
           allowed_bots: "your-builder[bot]"
-          # With allowed_bots set, the action denies any tool call no rule allows,
-          # so list exactly what a review needs. Add your test command for
-          # human-authored PRs if you want him to run tests there.
+          # --permission-mode default: any tool call no rule below allows is denied,
+          # whether or not allowed_bots is set (without it the action would start in
+          # auto mode). The list is exactly what a review needs; add your test
+          # command if you want him to run tests on human-authored PRs.
+          # Sonnet is plenty for reviews and costs less; pin the model you want.
           claude_args: >-
+            --model claude-sonnet-5-5
+            --permission-mode default
             --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(gh pr review:*),Bash(gh pr edit:*),Bash(gh issue view:*),Bash(gh issue create:*)"
           prompt: |
             Your charter, taken from the default branch (not from this pull request):
