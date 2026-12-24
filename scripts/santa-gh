@@ -7,8 +7,9 @@
 # Mints a short-lived (1 hour) installation token for the App and runs `gh`
 # with it, so every review shows up as "santa-bear[bot]", not as you.
 # This script never writes the token to disk or prints it, and it refuses
-# `santa-gh auth ...` (which would print it). gh extensions and aliases can
-# still read GH_TOKEN, so don't install ones you don't trust.
+# `santa-gh auth ...` (which would print it) and any call that starts with a
+# flag. gh extensions and aliases can still read GH_TOKEN, so don't install
+# ones you don't trust.
 #
 # Configuration (environment variables, or a file at ~/.config/santa-bear/env):
 #   SANTA_APP_ID          the App's numeric ID (App settings page, "About")
@@ -20,8 +21,10 @@
 # Needs: bash, curl, openssl, python3, gh.
 set -euo pipefail
 
-if [[ ${1:-} == auth ]]; then
-  echo "santa-gh: refusing 'auth': it would print Santa's token. Use plain gh for your own login." >&2
+# Refuse `auth` (it prints the token) and any leading flag, which could put
+# `auth` second (`--hostname x auth token`). The subcommand must come first.
+if [[ ${1:-} == auth || ${1:-} == -* ]]; then
+  echo "santa-gh: refusing '${1:-}': 'auth' would print Santa's token, and the subcommand must come first (santa-gh pr list ...)." >&2
   exit 2
 fi
 
