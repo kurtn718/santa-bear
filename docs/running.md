@@ -190,6 +190,28 @@ gh issue lock <laurels-issue-number>
   run one review at a time (a single `concurrency` group for the whole
   workflow).
 
+### Going further
+
+Two issues are a simple start, not the last word. The reviewers and builders
+on Pablo, my other project, keep a richer memory, and it's worth copying if
+Santa becomes a fixture:
+
+- **One fact per file**, each with a one-line description, plus a short
+  **index** the agent reads at the start of every run. It sees all its
+  memories at a glance and opens only the ones that matter for this PR.
+- **Kinds of memory:** feedback from people ("don't flag X here, it's
+  deliberate"), facts about the project, and pointers to where things live.
+  Feedback records *why*, so he can judge the edge cases.
+- **Links between memories**, so a new lesson attaches to the old one
+  instead of contradicting it.
+- **A short diary** per day of what he reviewed and decided, and **laurels**
+  kept in a file next to it.
+- **Its own home:** a private repository or a mounted volume that only the
+  agent and its people can write, synced after every run. No race between
+  reviews, and no issue body to outgrow.
+- **Housekeeping:** update a memory rather than add a duplicate, and delete
+  one that turns out to be wrong.
+
 ## Adapting him to your fleet
 
 - **Point him at your acceptance criteria.** If your issues have a
