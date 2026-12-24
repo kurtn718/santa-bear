@@ -93,7 +93,16 @@ For Claude itself, pick one:
 
 Commit the charter to `.github/santa-bear/PROMPT.md` on your default branch
 **before** the first run: the job reads it from there, so a PR that adds it
-can't supply it to its own run.
+can't supply it to its own run. When you change `PROMPT.md`, change that
+copy in the same PR, or the live Santa keeps the old charter.
+
+Create the two labels his charter uses, once per repository (he can add a
+label but not create one):
+
+```bash
+gh label create review-please --description "Ask Santa Bear for a review"
+gh label create needs-human --description "Santa Bear stopped: a person decides"
+```
 
 Four things the example takes care of, worth knowing if you adapt it:
 
