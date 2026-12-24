@@ -145,8 +145,8 @@ A reviewer who remembers the repository gets better: he stops raising the
 false alarm you already explained, keeps checking the hazard that bit you
 last month, and learns which catches your team values. Santa keeps both in
 two **locked issues** in the repository he reviews, so they work wherever he
-runs, including on a throwaway Actions VM, and a pull request can't touch
-them.
+runs, including on a throwaway Actions VM. Only people with write access,
+and Santa himself on the memory issue, can change them.
 
 ```bash
 gh label create santa-memory  --description "Santa Bear's notes on this repo"
@@ -172,9 +172,23 @@ gh issue lock <laurels-issue-number>
 - **Locking** matters on a public repository: only people with write access
   can comment on a locked issue, and Santa reads laurel comments only from
   them, so a stranger can't plant a "memory" or a "laurel".
-- He needs `gh issue list` and `gh issue edit` (in the example's tool list).
-  `gh issue edit` can edit any issue's body, so if that's too much for your
-  repository, leave memory read-only and update it yourself.
+- **Writing his memory is opt-in, and limited to that one issue.** His
+  charter says to edit only the memory issue, but a prompt is only words, and
+  `gh issue edit` can also change pull requests and the laurels. So the
+  example ships with memory **read-only**: he reads it, and at the end of a
+  review lists what he'd add under "For my memory", for you to copy in. To
+  let him write it himself, add one rule naming the issue number, with the
+  flag after it so that issue 4 doesn't also match issue 42:
+
+  ```
+  Bash(gh issue edit 4 --body:*)
+  ```
+
+- **Two reviews at once** can race: each reads the body, then the later edit
+  wins. His charter has him re-read the body right before editing and add to
+  that copy, which makes a lost line rare, not impossible. If it matters,
+  run one review at a time (a single `concurrency` group for the whole
+  workflow).
 
 ## Adapting him to your fleet
 

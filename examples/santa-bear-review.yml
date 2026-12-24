@@ -81,11 +81,13 @@ jobs:
           # whether or not allowed_bots is set (without it the action would start in
           # auto mode). The list is exactly what a review needs; add your test
           # command if you want him to run tests on human-authored PRs.
+          # His memory is read-only here; to let him write it, add one rule naming the
+          # memory issue, e.g. Bash(gh issue edit 4 --body:*) (see docs/running.md).
           # Sonnet is plenty for reviews and costs less; pin the model you want.
           claude_args: >-
             --model claude-sonnet-5-5
             --permission-mode default
-            --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(gh pr review:*),Bash(gh pr edit:*),Bash(gh issue view:*),Bash(gh issue create:*),Bash(gh issue list:*),Bash(gh issue edit:*)"
+            --allowedTools "Read,Grep,Glob,Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr checks:*),Bash(gh pr review:*),Bash(gh pr edit:*),Bash(gh issue view:*),Bash(gh issue create:*),Bash(gh issue list:*)"
           prompt: |
             Your charter, taken from the default branch (not from this pull request):
 
