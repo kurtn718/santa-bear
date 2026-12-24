@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# santa-gh: run the GitHub CLI as the Santa Bear GitHub App.
+#
+#   santa-gh pr list
+#   santa-gh pr review 42 --approve -b "Checked: ..."
+#
+# Mints a short-lived (1 hour) installation token for the App and runs `gh`
+# with it, so every review shows up as "santa-bear[bot]", not as you.
+# The token is never written to disk and never printed.
+#
+# Configuration (environment variables, or a file at ~/.config/santa-bear/env):
+#   SANTA_APP_ID          the App's numeric ID (App settings page, "About")
+#   SANTA_APP_KEY         path to the App's private key (.pem)
+#   SANTA_INSTALLATION_ID optional; found automatically from SANTA_REPO if unset
+#   SANTA_REPO            owner/repo the App is installed on (used to find the
+#                         installation when SANTA_INSTALLATION_ID is unset)
+#
+# Needs: bash, curl, openssl, python3, gh.
+set -euo pipefail
+
+conf="${SANTA_CONFIG:-$HOME/.config/santa-bear/env}"
+# shellcheck disable=SC1090
+[[ -f $conf ]] && source "$conf"
+
+: "${SANTA_APP_ID:?set SANTA_APP_ID (see README: Give Santa his own identity)}"
+: "${SANTA_APP_KEY:?set SANTA_APP_KEY to the path of the App private key}"
+[[ -r $SANTA_APP_KEY ]] || { echo "santa-gh: cannot read $SANTA_APP_KEY" >&2; exit 1; }
+
+b64url() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
+
+now=$(date +%s)
+header=$(printf '{"alg":"RS256","typ":"JWT"}' | b64url)
+payload=$(printf '{"iat":%d,"exp":%d,"iss":"%s"}' "$((now - 60))" "$((now + 540))" "$SANTA_APP_ID" | b64url)
+sig=$(printf '%s.%s' "$header" "$payload" | openssl dgst -sha256 -sign "$SANTA_APP_KEY" | b64url)
+jwt="$header.$payload.$sig"
+
+api() { curl -sS --fail-with-body -H "Authorization: Bearer $jwt" -H "Accept: application/vnd.github+json" "$@"; }
+field() { python3 -I -c 'import json,sys; print(json.load(sys.stdin)[sys.argv[1]])' "$1"; }
+die() { echo "santa-gh: $1" >&2; [[ -n ${2:-} ]] && echo "$2" | head -c 400 >&2 && echo >&2; exit 1; }
+
+inst="${SANTA_INSTALLATION_ID:-}"
+if [[ -z $inst ]]; then
+  : "${SANTA_REPO:?set SANTA_REPO=owner/repo or SANTA_INSTALLATION_ID}"
+  resp=$(api "https://api.github.com/repos/$SANTA_REPO/installation") \
+    || die "GitHub refused the App (check SANTA_APP_ID, the key, and that the App is installed on $SANTA_REPO)" "$resp"
+  inst=$(field id <<<"$resp")
+fi
+
+resp=$(api -X POST "https://api.github.com/app/installations/$inst/access_tokens") \
+  || die "GitHub refused a token for installation $inst (check SANTA_APP_ID and the key)" "$resp"
+token=$(field token <<<"$resp")
+
+GH_TOKEN="$token" exec gh "$@"

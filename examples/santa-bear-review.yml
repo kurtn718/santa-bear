@@ -1,0 +1,51 @@
+# .github/workflows/santa-bear-review.yml
+# Santa Bear reviews every new head of every pull request, as his own GitHub App.
+#
+# Setup (see docs/github-app.md):
+#   repository variable  SANTA_APP_ID           the App's numeric ID
+#   repository secret    SANTA_APP_PRIVATE_KEY  the App's .pem contents
+#   repository secret    ANTHROPIC_API_KEY      for Claude (or swap the agent step)
+#   copy PROMPT.md from this repo to .github/santa-bear/PROMPT.md in yours
+#
+# Pin each action to a release you have checked; the versions below are examples.
+name: Santa Bear review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: santa-bear-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mint Santa Bear's token
+        id: santa
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.SANTA_APP_ID }}
+          private-key: ${{ secrets.SANTA_APP_PRIVATE_KEY }}
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Santa Bear checks it twice
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ steps.santa.outputs.token }}
+          prompt: |
+            Read .github/santa-bear/PROMPT.md and follow it for pull request #${{ github.event.pull_request.number }}
+            in ${{ github.repository }} only. Use `gh` for GitHub calls: in this job
+            it is already authenticated as the Santa Bear App, and nothing else is.
+        env:
+          GH_TOKEN: ${{ steps.santa.outputs.token }}

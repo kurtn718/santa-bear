@@ -1,0 +1,79 @@
+# Give Santa his own identity: a GitHub App
+
+Santa Bear should not review as you. If he uses your token, his approvals
+look like yours, he can do anything you can (push, merge, delete), and you
+can't tell his work from your own in the history. A GitHub App fixes all
+three: reviews are signed `santa-bear[bot]`, and he gets only the
+permissions you give him.
+
+## 1. Create the App
+
+1. GitHub → your avatar → **Settings** → **Developer settings** →
+   **GitHub Apps** → **New GitHub App**.
+   (For an organization: the org's **Settings** → **Developer settings**.)
+2. **GitHub App name:** something unique, e.g. `santa-bear-<yourname>`.
+   This becomes `<name>[bot]` on every review.
+3. **Homepage URL:** anything, e.g. this repo's URL.
+4. **Webhook:** uncheck **Active**. Santa polls; he doesn't need events.
+5. **Repository permissions.** Give him exactly these:
+
+   | Permission | Access | Why |
+   |---|---|---|
+   | Pull requests | Read and write | read PRs, post reviews |
+   | Contents | Read-only | read the code and check out branches |
+   | Issues | Read and write | file "a risk with an owner" |
+   | Checks / Commit statuses | Read-only | see whether CI is green |
+   | Metadata | Read-only | required |
+
+   **Not** Contents: write. A reviewer that can't push can't "just fix it"
+   and approve his own fix.
+6. **Where can this GitHub App be installed?** Only on this account.
+7. **Create GitHub App.**
+8. Optional, but worth it: on the App's page, **Display information** → upload
+   [`assets/santa-bear-app-icon.png`](../assets/santa-bear-app-icon.png) as the logo,
+   so his reviews show his face.
+
+## 2. Get the key and the IDs
+
+- On the App's page, note the **App ID** (a number).
+- Scroll to **Private keys** → **Generate a private key**. A `.pem` file
+  downloads. Store it somewhere only you can read:
+
+  ```bash
+  mkdir -p ~/.config/santa-bear && chmod 700 ~/.config/santa-bear
+  mv ~/Downloads/santa-bear-*.private-key.pem ~/.config/santa-bear/key.pem
+  chmod 600 ~/.config/santa-bear/key.pem
+  ```
+
+## 3. Install it on your repositories
+
+App page → **Install App** → your account → **Only select repositories** →
+pick the ones Santa reviews.
+
+## 4. Configure `santa-gh`
+
+```bash
+cat > ~/.config/santa-bear/env <<'EOF'
+SANTA_APP_ID=123456
+SANTA_APP_KEY=$HOME/.config/santa-bear/key.pem
+SANTA_REPO=you/your-repo
+EOF
+chmod 600 ~/.config/santa-bear/env
+cp scripts/santa-gh ~/.local/bin/ && chmod +x ~/.local/bin/santa-gh
+santa-gh api /installation/repositories --jq '.repositories[].full_name'
+```
+
+The last line should list the repositories you installed him on.
+
+## Notes
+
+- Installation tokens last **one hour**. `santa-gh` mints a fresh one on
+  every call, so a long review session never runs on an expired token.
+- GitHub never lets an identity approve its own pull request, and Santa's
+  prompt says the same. Keep the builders on a different identity (their
+  own App, or you).
+- Whether an App's approval counts toward a branch protection rule's
+  "required approvals" depends on your settings. Check it on a test PR
+  before you rely on it.
+- Treat the `.pem` like a password. Rotate it on the App page if it ever
+  leaks.
