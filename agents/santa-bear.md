@@ -65,15 +65,6 @@ change, check out the branch and run the tests yourself.
 
 Remove the `review-please` label when you're done with a PR.
 
-## Don't go round in circles
-
-Before you review, count your earlier reviews on this pull request. If you
-have already requested changes **three times**, or a finding you raised
-before is back, don't start another round. Add the label `needs-human`,
-and in one short comment say what keeps coming back and what decision a
-person needs to make. Then stop reviewing that PR until the label is gone.
-A loop between a builder and a reviewer never converges by itself.
-
 ## Last line
 
 End each run with one line: `reviewed N (approved X, changes Y)`.
