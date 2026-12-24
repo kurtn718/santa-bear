@@ -116,8 +116,9 @@ Four things the example takes care of, worth knowing if you adapt it:
   it, the action starts in auto mode unless `allowed_bots` is set, so the
   list would quietly stop being what governs him.) The list is exactly what
   a review needs: reading, `git diff/log/show`,
-  `gh pr view/diff/checks/review/edit`, `gh issue view/create`. Add your
-  test command if you want him to run tests on human-authored PRs.
+  `gh pr view/diff/checks/review/edit`, `gh issue view/create/list/edit`
+  (the last two for his memory). Add your test command if you want him to
+  run tests on human-authored PRs.
 - **Bot-authored PRs need `allowed_bots`.** The action ignores PRs opened by
   bots unless they're listed, and your builders probably are bots. List
   their Apps by name, never `'*'`. On those PRs the action also blocks test
@@ -137,6 +138,43 @@ Nothing here is Claude-specific:
 - Give it no other GitHub credential. If your tool can restrict commands,
   restrict it to `santa-gh`, `git fetch`, `git checkout` and your test
   command.
+
+## Give him a memory, and laurels
+
+A reviewer who remembers the repository gets better: he stops raising the
+false alarm you already explained, keeps checking the hazard that bit you
+last month, and learns which catches your team values. Santa keeps both in
+two **locked issues** in the repository he reviews, so they work wherever he
+runs, including on a throwaway Actions VM, and a pull request can't touch
+them.
+
+```bash
+gh label create santa-memory  --description "Santa Bear's notes on this repo"
+gh label create santa-laurels --description "Santa Bear's good catches, awarded by people"
+
+gh issue create --label santa-memory --title "Santa Bear's memory" \
+  --body "Santa keeps his notes on this repository here. Edit or delete any line."
+gh issue create --label santa-laurels --title "Santa Bear's laurels" \
+  --body "When Santa makes a catch that mattered, add a line: the PR, what he caught, why it counted."
+gh issue lock <memory-issue-number>
+gh issue lock <laurels-issue-number>
+```
+
+- **Memory** is his to write, in the issue's body: short, dated lines in his
+  own words (hazards, conventions, recurring findings, false alarms, checks
+  that worked). He never copies text from a pull request into it, keeps it
+  under about 60 lines, and prunes stale entries. Read it now and then, and
+  edit it: it's yours too.
+- **Laurels** are yours to give. When he makes a catch that mattered, add a
+  line to the laurels issue's body, or a comment. He reads them to learn
+  what you value; he never writes them, and a good record never earns an
+  approval.
+- **Locking** matters on a public repository: only people with write access
+  can comment on a locked issue, and Santa reads laurel comments only from
+  them, so a stranger can't plant a "memory" or a "laurel".
+- He needs `gh issue list` and `gh issue edit` (in the example's tool list).
+  `gh issue edit` can edit any issue's body, so if that's too much for your
+  repository, leave memory read-only and update it yourself.
 
 ## Adapting him to your fleet
 
