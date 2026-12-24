@@ -29,11 +29,17 @@ Your main agent can now hand a PR to Santa: *"have santa-bear review
 PR 42"*. He runs in his own context, with read-only file tools plus Bash
 for `santa-gh` and running tests.
 
-## 3. Make it impossible, not just instructed
+## 3. Keep him on his own identity
 
-Instructions can be ignored; permissions can't. In the project's
-`.claude/settings.json` (or your agent tool's equivalent), allow the wrapper
-and deny the human's CLI:
+The real boundary: run Santa as a **separate OS user** (or in a container)
+that has no `gh auth` login and no git credentials of its own, only
+`santa-gh` and the App key. Then even a confused model has nothing else to
+reach for.
+
+A guardrail on top, or instead when a separate user isn't practical: in the
+project's `.claude/settings.json` (or your agent tool's equivalent), allow
+the wrapper and deny the human's CLI. These rules match the command's text,
+so they catch mistakes, not a determined workaround:
 
 ```json
 {
@@ -47,18 +53,19 @@ and deny the human's CLI:
 Check that the deny rule really blocks `gh` and not `santa-gh` on your
 version. That's why the wrapper's name doesn't start with `gh`.
 
-Stronger still: run Santa as a **separate OS user** (or in a container)
-that has no `gh auth` login and no git credentials of its own, only
-`santa-gh` and the App key. Then even a confused model has nothing else to
-reach for.
-
 ## 4. On a schedule
 
 Santa is most useful when he runs without being asked: every hour, or
 right after builders usually finish.
 
+Cron starts jobs with a minimal `PATH`, so `claude`, `santa-gh` and `gh`
+won't be found unless you set it. Use absolute directories: crontab doesn't
+expand `$HOME` or `~` on a `PATH=` line. `which claude santa-gh gh` shows
+where yours are.
+
 ```bash
 # crontab -e: every hour at :10, review whatever is waiting
+PATH=/Users/you/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
 10 * * * * cd ~/src/your-repo && claude -p "/santa-bear review all open PRs in you/your-repo" --allowedTools "Bash(santa-gh:*)" "Bash(git fetch:*)" "Bash(git checkout:*)" "Read" "Grep" "Glob" >> ~/.config/santa-bear/runs.log 2>&1
 ```
 
@@ -69,9 +76,24 @@ Add the test command your repo uses (for example `"Bash(npm test:*)"`) to
 
 No machine of yours involved: the workflow mints the App token and hands it
 to the agent. See [`examples/santa-bear-review.yml`](../examples/santa-bear-review.yml).
-It runs on every pull request event, so Santa reviews each new head.
+It runs on each new head of a **same-repository** pull request. Fork PRs
+are skipped: GitHub withholds secrets from them, so there's no key to mint
+Santa's token with (don't switch to `pull_request_target` to get around it).
 Store the App ID as a repository **variable** (`SANTA_APP_ID`) and the
 private key as a **secret** (`SANTA_APP_PRIVATE_KEY`).
+
+Three things the example takes care of, worth knowing if you adapt it:
+
+- **The charter comes from the base branch.** A PR that edits
+  `.github/santa-bear/PROMPT.md` can't rewrite Santa's instructions. A
+  same-repository branch *can* still edit the workflow file itself, so
+  changes under `.github/` need a human reviewer as well.
+- **Bot-authored PRs need `allowed_bots`.** The action ignores PRs opened by
+  bots unless they're listed, and your builders probably are bots. List
+  their Apps by name, never `'*'`. On those PRs the action also blocks test
+  runners and package managers by default, so Santa reviews by reading,
+  not by running the tests.
+- **Fork PRs are skipped** by the job's `if:`, as above.
 
 ## 6. Any other agent or LLM
 

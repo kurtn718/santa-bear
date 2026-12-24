@@ -6,7 +6,9 @@
 #
 # Mints a short-lived (1 hour) installation token for the App and runs `gh`
 # with it, so every review shows up as "santa-bear[bot]", not as you.
-# The token is never written to disk and never printed.
+# This script never writes the token to disk or prints it, and it refuses
+# `santa-gh auth ...` (which would print it). gh extensions and aliases can
+# still read GH_TOKEN, so don't install ones you don't trust.
 #
 # Configuration (environment variables, or a file at ~/.config/santa-bear/env):
 #   SANTA_APP_ID          the App's numeric ID (App settings page, "About")
@@ -17,6 +19,11 @@
 #
 # Needs: bash, curl, openssl, python3, gh.
 set -euo pipefail
+
+if [[ ${1:-} == auth ]]; then
+  echo "santa-gh: refusing 'auth': it would print Santa's token. Use plain gh for your own login." >&2
+  exit 2
+fi
 
 conf="${SANTA_CONFIG:-$HOME/.config/santa-bear/env}"
 # shellcheck disable=SC1090
