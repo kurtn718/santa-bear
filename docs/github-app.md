@@ -8,9 +8,25 @@ permissions you give him.
 
 ## 1. Create the App
 
-1. GitHub → your avatar → **Settings** → **Developer settings** →
-   **GitHub Apps** → **New GitHub App**.
-   (For an organization: the org's **Settings** → **Developer settings**.)
+**The quick way: a link that fills in the form.** Change `YOURNAME` and
+open it. GitHub's form opens with the name, webhook and permissions below
+already set; check them against the table, then **Create GitHub App**.
+
+```
+https://github.com/settings/apps/new?name=santa-bear-YOURNAME&description=Reviews%20pull%20requests%20twice&url=https://github.com/kurtn718/santa-bear&public=false&webhook_active=false&pull_requests=write&contents=read&issues=write&checks=read&statuses=read
+```
+
+For an organization, use
+`https://github.com/organizations/YOURORG/settings/apps/new?` with the
+same parameters.
+
+**Or by hand:**
+
+1. Open **https://github.com/settings/apps/new**. (By clicking: your avatar →
+   **Settings** → **Developer settings**, at the very bottom of the left
+   sidebar → **GitHub Apps** → **New GitHub App**. Not "Applications",
+   which lists the Apps you've installed.)
+   For an organization: the org's **Settings** → **Developer settings**.
 2. **GitHub App name:** something unique, e.g. `santa-bear-<yourname>`.
    This becomes `<name>[bot]` on every review.
 3. **Homepage URL:** anything, e.g. this repo's URL.
