@@ -42,6 +42,10 @@ And the habits he learned from Tom:
 
 The full charter is [`PROMPT.md`](PROMPT.md).
 
+See him at work on his own repo: in [PR #1](https://github.com/kurtn718/santa-bear/pull/1)
+he reviewed his own arrival in four rounds, from "changes requested" to
+approved, the last one from GitHub Actions.
+
 ## Get your own Santa Bear
 
 1. **Give him an identity.** Create a GitHub App for him, so reviews are
