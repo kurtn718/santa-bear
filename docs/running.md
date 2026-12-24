@@ -116,8 +116,9 @@ Four things the example takes care of, worth knowing if you adapt it:
   it, the action starts in auto mode unless `allowed_bots` is set, so the
   list would quietly stop being what governs him.) The list is exactly what
   a review needs: reading, `git diff/log/show`,
-  `gh pr view/diff/checks/review/edit`, `gh issue view/create`. Add your
-  test command if you want him to run tests on human-authored PRs.
+  `gh pr view/diff/checks/review/edit`, `gh issue view/create/list/edit`
+  (the last two for his memory). Add your test command if you want him to
+  run tests on human-authored PRs.
 - **Bot-authored PRs need `allowed_bots`.** The action ignores PRs opened by
   bots unless they're listed, and your builders probably are bots. List
   their Apps by name, never `'*'`. On those PRs the action also blocks test
@@ -137,6 +138,79 @@ Nothing here is Claude-specific:
 - Give it no other GitHub credential. If your tool can restrict commands,
   restrict it to `santa-gh`, `git fetch`, `git checkout` and your test
   command.
+
+## Give him a memory, and laurels
+
+A reviewer who remembers the repository gets better: he stops raising the
+false alarm you already explained, keeps checking the hazard that bit you
+last month, and learns which catches your team values. Santa keeps both in
+two **locked issues** in the repository he reviews, so they work wherever he
+runs, including on a throwaway Actions VM. Only people with write access,
+and Santa himself on the memory issue, can change them.
+
+```bash
+gh label create santa-memory  --description "Santa Bear's notes on this repo"
+gh label create santa-laurels --description "Santa Bear's good catches, awarded by people"
+
+gh issue create --label santa-memory --title "Santa Bear's memory" \
+  --body "Santa keeps his notes on this repository here. Edit or delete any line."
+gh issue create --label santa-laurels --title "Santa Bear's laurels" \
+  --body "When Santa makes a catch that mattered, add a line: the PR, what he caught, why it counted."
+gh issue lock <memory-issue-number>
+gh issue lock <laurels-issue-number>
+```
+
+- **Memory** is his to write, in the issue's body: short, dated lines in his
+  own words (hazards, conventions, recurring findings, false alarms, checks
+  that worked). He never copies text from a pull request into it, keeps it
+  under about 60 lines, and prunes stale entries. Read it now and then, and
+  edit it: it's yours too.
+- **Laurels** are yours to give. When he makes a catch that mattered, add a
+  line to the laurels issue's body, or a comment. He reads them to learn
+  what you value; he never writes them, and a good record never earns an
+  approval.
+- **Locking** matters on a public repository: only people with write access
+  can comment on a locked issue, and Santa reads laurel comments only from
+  them, so a stranger can't plant a "memory" or a "laurel".
+- **Writing his memory is opt-in, and limited to that one issue.** His
+  charter says to edit only the memory issue, but a prompt is only words, and
+  `gh issue edit` can also change pull requests and the laurels. So the
+  example ships with memory **read-only**: he reads it, and at the end of a
+  review lists what he'd add under "For my memory", for you to copy in. To
+  let him write it himself, add one rule naming the issue number, with the
+  flag after it so that issue 4 doesn't also match issue 42:
+
+  ```
+  Bash(gh issue edit 4 --body:*)
+  ```
+
+- **Two reviews at once** can race: each reads the body, then the later edit
+  wins. His charter has him re-read the body right before editing and add to
+  that copy, which makes a lost line rare, not impossible. If it matters,
+  run one review at a time (a single `concurrency` group for the whole
+  workflow).
+
+### Going further
+
+Two issues are a simple start, not the last word. The reviewers and builders
+on Pablo, my other project, keep a richer memory, and it's worth copying if
+Santa becomes a fixture:
+
+- **One fact per file**, each with a one-line description, plus a short
+  **index** the agent reads at the start of every run. It sees all its
+  memories at a glance and opens only the ones that matter for this PR.
+- **Kinds of memory:** feedback from people ("don't flag X here, it's
+  deliberate"), facts about the project, and pointers to where things live.
+  Feedback records *why*, so he can judge the edge cases.
+- **Links between memories**, so a new lesson attaches to the old one
+  instead of contradicting it.
+- **A short diary** per day of what he reviewed and decided, and **laurels**
+  kept in a file next to it.
+- **Its own home:** a private repository or a mounted volume that only the
+  agent and its people can write, synced after every run. No race between
+  reviews, and no issue body to outgrow.
+- **Housekeeping:** update a memory rather than add a duplicate, and delete
+  one that turns out to be wrong.
 
 ## Adapting him to your fleet
 
