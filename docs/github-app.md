@@ -45,9 +45,14 @@ same parameters.
    and approve his own fix.
 6. **Where can this GitHub App be installed?** Only on this account.
 7. **Create GitHub App.**
-8. Optional, but worth it: on the App's page, **Display information** → upload
-   [`assets/santa-bear-app-icon.png`](../assets/santa-bear-app-icon.png) as the logo,
-   so his reviews show his face.
+
+### Give him his face
+
+Either way, once the App exists: on its page (**General**), scroll to
+**Display information** → **Upload a logo** → pick
+[`assets/santa-bear-app-icon.png`](../assets/santa-bear-app-icon.png) →
+**Set new avatar**. The form can't take a logo before the App exists, so
+this is always a second step. Without it his reviews show a generic icon.
 
 ## 2. Get the key and the IDs
 
