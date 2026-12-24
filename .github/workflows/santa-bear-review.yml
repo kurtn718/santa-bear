@@ -69,6 +69,7 @@ jobs:
           # Name your builders' Apps explicitly; never use '*'. On bot-authored PRs
           # the action also denies test runners and package managers by default,
           # so Santa can read and grep there but not run the tests.
+          show_full_output: true   # TEMP: debugging the first live run
           allowed_bots: "your-builder[bot]"
           # With allowed_bots set, the action denies any tool call no rule allows,
           # so list exactly what a review needs. Add your test command for
