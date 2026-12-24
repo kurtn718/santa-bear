@@ -141,3 +141,13 @@ Nothing here is Claude-specific:
   whole point is a second set of eyes.
 - **Let him say no.** If a "changes requested" never blocks a merge in
   practice, he's decoration. Make his approval required.
+- **Stop the loops.** With AI builders answering his reviews automatically,
+  a builder and Santa can ping-pong forever: each fix brings a new finding,
+  and the bill grows while the PR never lands. His charter caps it (after
+  three rounds of changes requested, or a finding that comes back, he labels
+  the PR `needs-human` and stops). Give the fleet the same brakes:
+  - builders don't pick up a PR labelled `needs-human`;
+  - a cap on sessions per PR, builder and reviewer together, as a backstop
+    if the label is missed;
+  - a person looks at `needs-human` PRs, makes the call, and removes the
+    label to let the loop resume.
