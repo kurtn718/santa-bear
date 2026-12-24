@@ -93,7 +93,16 @@ For Claude itself, pick one:
 
 Commit the charter to `.github/santa-bear/PROMPT.md` on your default branch
 **before** the first run: the job reads it from there, so a PR that adds it
-can't supply it to its own run.
+can't supply it to its own run. When you change `PROMPT.md`, change that
+copy in the same PR, or the live Santa keeps the old charter.
+
+Create the two labels his charter uses, once per repository (he can add a
+label but not create one):
+
+```bash
+gh label create review-please --description "Ask Santa Bear for a review"
+gh label create needs-human --description "Santa Bear stopped: a person decides"
+```
 
 Four things the example takes care of, worth knowing if you adapt it:
 
@@ -141,3 +150,13 @@ Nothing here is Claude-specific:
   whole point is a second set of eyes.
 - **Let him say no.** If a "changes requested" never blocks a merge in
   practice, he's decoration. Make his approval required.
+- **Stop the loops.** With AI builders answering his reviews automatically,
+  a builder and Santa can ping-pong forever: each fix brings a new finding,
+  and the bill grows while the PR never lands. His charter caps it (after
+  three rounds of changes requested, or a finding that comes back, he labels
+  the PR `needs-human` and stops). Give the fleet the same brakes:
+  - builders don't pick up a PR labelled `needs-human`;
+  - a cap on sessions per PR, builder and reviewer together, as a backstop
+    if the label is missed;
+  - a person looks at `needs-human` PRs, makes the call, and removes the
+    label to let the loop resume.

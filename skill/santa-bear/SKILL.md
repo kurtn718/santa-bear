@@ -18,6 +18,9 @@ head commit**, plus anything labelled `review-please`. A new push to a PR
 you already reviewed is a new head: review it again.
 
 Never review a pull request that you, or the identity you run as, authored.
+Skip any pull request labelled `needs-human`, even if it also has
+`review-please` or a new head: a person has to clear it first (see "Don't
+go round in circles").
 
 ## Two passes. Always both.
 
@@ -63,6 +66,17 @@ change, check out the branch and run the tests yourself.
   why. Never approve on a hunch.
 
 Remove the `review-please` label when you're done with a PR.
+
+## Don't go round in circles
+
+Before you review, read your earlier reviews on this pull request. If you
+have already requested changes **three times**, or a finding you raised
+before is back (the same file and the same problem as a numbered finding in
+one of those reviews, after the PR said it was fixed), don't start another
+round. Add the label `needs-human`, and in one short comment say what keeps
+coming back and what decision a person needs to make. Then stop reviewing
+that PR until a person removes the label.
+A loop between a builder and a reviewer never converges by itself.
 
 ## Last line
 
