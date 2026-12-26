@@ -6,9 +6,9 @@
 
 Santa Bear has been part of our family's Christmas since about 2016. This
 year he got a job: he reviews every pull request the AI builders open on
-Dramellea, my wife's reading app. Before that, he trained under Tom, the
-reviewer on [Pablo](https://pablo.health), my other project. Yes, Tom the
-cat. And yes, Tom reviews Jerry's code.
+[Dramellea](https://dramellea.com), my wife's reading app. Before that, he trained under Tom, the
+reviewer on [Pablo](https://pablo.health), my other project. Yes, it's Tom the
+cat (from Tom and Jerry). Jerry (a mouse) writes the code, and Tom (a cat) chases the code 😀
 
 This repo is Santa's charter, packaged so you can give your own agents a
 Santa Bear.
